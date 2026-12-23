@@ -137,7 +137,7 @@ RUN mkdir -p "${PNPM_HOME}" \
 # is coupled to the browser builds a given Playwright version downloads. Bump
 # deliberately and re-check host deps (`npx playwright install-deps --dry-run`)
 # when upgrading. Browser binaries are installed in the next step.
-ARG PLAYWRIGHT_VERSION=1.66.0
+ARG PLAYWRIGHT_VERSION=1.66.1
 # Run via an interactive bash login so the nvm/PATH setup in BASH_ENV is loaded;
 # the OCI image format ignores the SHELL directive, so plain RUN uses /bin/sh.
 RUN npm install -g "@playwright/test@${PLAYWRIGHT_VERSION}"
@@ -214,7 +214,7 @@ RUN mkdir -p "$HOME/.local/bin" \
  && rm /tmp/golangci-lint-install.sh \
  && "$HOME/.local/bin/golangci-lint" version
 
-# rtk — held at v1.1.0: the v1.2.0 through v1.3.0 x86_64 release binaries carry unguarded AVX2/VEX
+# rtk — held at v1.1.0: the v1.2.0 through v1.4.0 x86_64 release binaries carry unguarded AVX2/VEX
 # code (mimalloc, built with a newer GCC) and die with SIGILL on pre-Haswell / Atom-class CPUs,
 # including `rtk --version` during this build. Upstream: https://github.com/rtk-ai/rtk/issues/5043.
 # Move past v1.1.0 only once a release runs on baseline x86-64 again.
@@ -232,8 +232,8 @@ RUN curl -fsSL "https://raw.githubusercontent.com/rtk-ai/rtk/refs/tags/${RTK_VER
 # would require running as root and the install script's flat layout would put
 # the binary at /usr/local/uv (not on the default PATH) — $HOME/.local/bin/uv is
 # simpler and matches the rtk install pattern.
-ARG UV_VERSION=0.13.15
-ARG UV_INSTALL_SHA256=5a0906a450d34d1fe2a5436538ca85129d0bd906a358aad064e0a4936ea4c277
+ARG UV_VERSION=0.14.0
+ARG UV_INSTALL_SHA256=1cf969be5fcc047c827961e3d01261692caa370a456a3c422cdb1e8baed247f3
 RUN mkdir -p "$HOME/.local/bin" \
  && curl -fsSL "https://astral.sh/uv/${UV_VERSION}/install.sh" -o /tmp/uv-install.sh \
  && echo "${UV_INSTALL_SHA256}  /tmp/uv-install.sh" | sha256sum -c - \
@@ -246,11 +246,11 @@ RUN mkdir -p "$HOME/.local/bin" \
 # glab — GitLab CLI, so agents can interact with GitLab (MRs, issues, CI, etc.) from the command line.
 # Downloads the prebuilt binary tarball from the official release assets and verifies its SHA256
 # against the published checksums. Installs into $HOME/.local/bin (already on PATH via ENV PATH below).
-ARG GLAB_VERSION=1.139.0
+ARG GLAB_VERSION=1.140.0
 RUN GLAB_ARCH="$(uname -m)" \
  && case "${GLAB_ARCH}" in \
-      x86_64)  GLAB_ARCH="amd64"; GLAB_SHA256="29450bcad663009f2d8ba8cd22ecf0898ab57b78e73ec4761bdf3d957665c0ba" ;; \
-      aarch64) GLAB_ARCH="arm64"; GLAB_SHA256="6c280a43a65e65ea7fa61a3007dcf80a62815f9dc14b55f03991a33f70324c6e" ;; \
+      x86_64)  GLAB_ARCH="amd64"; GLAB_SHA256="122d79b077a23cebe169e9fc529b2fb94dcb7591babf9dfd6ece0ef32ef12b3c" ;; \
+      aarch64) GLAB_ARCH="arm64"; GLAB_SHA256="1ba946e3599f9a32ffde4726c11aa9a24e7640ae80c6933a03e754e5600767b5" ;; \
       *) echo "Unsupported architecture: ${GLAB_ARCH}" && exit 1 ;; \
     esac \
  && curl -fsSL "https://gitlab.com/gitlab-org/cli/-/releases/v${GLAB_VERSION}/downloads/glab_${GLAB_VERSION}_linux_${GLAB_ARCH}.tar.gz" -o /tmp/glab.tar.gz \
@@ -451,7 +451,7 @@ RUN mkdir -p /home/${USERNAME}/.config/opencode /home/${USERNAME}/.local/share/o
 FROM ${AGENT_BASE_IMAGE} AS opencode-v2
 
 ARG USERNAME=agent
-ARG OPENCODE_V2_VERSION=2.5.1
+ARG OPENCODE_V2_VERSION=2.6.6
 
 # Same two guards as the v1 target: the 2.x version shape (the contract guard),
 # then the exact pin. See the comment there for why the shape and the pin are
