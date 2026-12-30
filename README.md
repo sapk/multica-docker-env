@@ -197,15 +197,15 @@ fires on 2.x — a 2.x server here reported zero loaded plugins under every conf
 | `NODE_VERSION` | `node` | Node via nvm (`node` = latest; pin e.g. `24.15.0`) |
 | `OPENCODE_VERSION` | `1.19.6` | OpenCode 1.x release, for the `opencode` target |
 | `OPENCODE_V2_VERSION` | `2.6.7` | [`@opencode/cli`](https://www.npmjs.com/package/@opencode/cli) version, for the `opencode-v2` target |
-| `PLAYWRIGHT_VERSION` | `1.65.1` | [`@playwright/test`](https://playwright.dev/) version (coupled to the system-library list in `Dockerfile.agent`) |
-| `GO_VERSION` | `1.27.4` | [Go](https://go.dev/dl/) toolchain release |
-| `GOLANGCI_LINT_VERSION` | `v2.15.0` | [`golangci-lint`](https://github.com/golangci/golangci-lint) release tag (Go static analysis) |
+| `PLAYWRIGHT_VERSION` | `1.66.1` | [`@playwright/test`](https://playwright.dev/) version (coupled to the system-library list in `Dockerfile.agent`) |
+| `GO_VERSION` | `1.27.5` | [Go](https://go.dev/dl/) toolchain release |
+| `GOLANGCI_LINT_VERSION` | `v2.16.0` | [`golangci-lint`](https://github.com/golangci/golangci-lint) release tag (Go static analysis) |
 | `RTK_VERSION` | `v1.4.0` | [`rtk`](https://github.com/rtk-ai/rtk) release tag (token-optimised CLI proxy; x86_64 needs AVX2) |
-| `UV_VERSION` | `0.13.10` | [`uv`](https://github.com/astral-sh/uv) release tag (used by `uv tool install` to install `mcp-proxy`) |
+| `UV_VERSION` | `0.14.0` | [`uv`](https://github.com/astral-sh/uv) release tag (used by `uv tool install` to install `mcp-proxy`) |
 | `MCP_PROXY_VERSION` | `v0.15.4` | [`mcp-proxy`](https://github.com/sparfenyuk/mcp-proxy) release tag (stdio↔SSE/Streamable-HTTP bridge) |
 | `GLAB_VERSION` | `1.141.0` | [`glab`](https://gitlab.com/gitlab-org/cli) release tag (GitLab CLI) |
 | `DUCKDB_VERSION` | `v2.0.1` | [`DuckDB`](https://duckdb.org/) release tag (in-process SQL OLAP CLI; x86_64 needs AVX2) |
-| `AGE_VERSION` | `v1.3.2` | [`age`](https://github.com/FiloSottile/age) release tag (file encryption tool) |
+| `AGE_VERSION` | `v1.4.0` | [`age`](https://github.com/FiloSottile/age) release tag (file encryption tool) |
 | `SOPS_VERSION` | `v3.13.3` | [`sops`](https://github.com/getsops/sops) release tag (secrets file encryption CLI) |
 | `PLAYWRIGHT_TIMEOUT` | `300` | Seconds before Playwright browser install fails (timeout wrapper) |
 
