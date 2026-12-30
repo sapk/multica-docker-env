@@ -214,12 +214,11 @@ RUN mkdir -p "$HOME/.local/bin" \
  && rm /tmp/golangci-lint-install.sh \
  && "$HOME/.local/bin/golangci-lint" version
 
-# rtk — held at v1.1.0: the v1.2.0 through v1.4.0 x86_64 release binaries carry unguarded AVX2/VEX
-# code (mimalloc, built with a newer GCC) and die with SIGILL on pre-Haswell / Atom-class CPUs,
-# including `rtk --version` during this build. Upstream: https://github.com/rtk-ai/rtk/issues/5043.
-# Move past v1.1.0 only once a release runs on baseline x86-64 again.
-ARG RTK_VERSION=v1.1.0
-ARG RTK_INSTALL_SHA256=7ca3997314f631b8ad267e5add9af4b7a2f0351bdab0b1c5a9b7ed4008d0434a
+# rtk — token-optimised CLI proxy. Since v1.2.0 the x86_64 release binaries require AVX2 and die
+# with SIGILL on older CPUs, including during this build (rtk-ai/rtk#5043). DuckDB 2.x already sets
+# that baseline, so build and runtime hosts need AVX2 (see the CPU requirement note in the README).
+ARG RTK_VERSION=v1.4.0
+ARG RTK_INSTALL_SHA256=421809b558208d823054754db0dafcbf2b47cdf1fee8b78dc7232066048dd844
 RUN curl -fsSL "https://raw.githubusercontent.com/rtk-ai/rtk/refs/tags/${RTK_VERSION}/install.sh" -o /tmp/rtk-install.sh \
  && echo "${RTK_INSTALL_SHA256}  /tmp/rtk-install.sh" | sha256sum -c - \
  && RTK_VERSION="${RTK_VERSION}" sh /tmp/rtk-install.sh \
@@ -246,11 +245,11 @@ RUN mkdir -p "$HOME/.local/bin" \
 # glab — GitLab CLI, so agents can interact with GitLab (MRs, issues, CI, etc.) from the command line.
 # Downloads the prebuilt binary tarball from the official release assets and verifies its SHA256
 # against the published checksums. Installs into $HOME/.local/bin (already on PATH via ENV PATH below).
-ARG GLAB_VERSION=1.140.0
+ARG GLAB_VERSION=1.141.0
 RUN GLAB_ARCH="$(uname -m)" \
  && case "${GLAB_ARCH}" in \
-      x86_64)  GLAB_ARCH="amd64"; GLAB_SHA256="122d79b077a23cebe169e9fc529b2fb94dcb7591babf9dfd6ece0ef32ef12b3c" ;; \
-      aarch64) GLAB_ARCH="arm64"; GLAB_SHA256="1ba946e3599f9a32ffde4726c11aa9a24e7640ae80c6933a03e754e5600767b5" ;; \
+      x86_64)  GLAB_ARCH="amd64"; GLAB_SHA256="0147da1669cc0833533cc31d444294a9cac14577637eb181a327383c7a063893" ;; \
+      aarch64) GLAB_ARCH="arm64"; GLAB_SHA256="0ecd71faac5a744fbf0abd35224d2bda3a008f6211effd7190020c1f461d0e5e" ;; \
       *) echo "Unsupported architecture: ${GLAB_ARCH}" && exit 1 ;; \
     esac \
  && curl -fsSL "https://gitlab.com/gitlab-org/cli/-/releases/v${GLAB_VERSION}/downloads/glab_${GLAB_VERSION}_linux_${GLAB_ARCH}.tar.gz" -o /tmp/glab.tar.gz \
@@ -317,7 +316,7 @@ RUN SOPS_ARCH="$(uname -m)" \
 # mcp-proxy's proxy_server.py still imports. Since 0.15.0 mcp-proxy declares "mcp<2,>=1.30.0"
 # itself; the explicit `--with "mcp<2.0.0"` (added when 0.12.0 had no upper bound) is now
 # redundant but kept as a guard in case a future release relaxes the bound before porting.
-ARG MCP_PROXY_VERSION=v0.15.2
+ARG MCP_PROXY_VERSION=v0.15.4
 RUN PATH="$HOME/.local/bin:$PATH" uv tool install "mcp-proxy==${MCP_PROXY_VERSION#v}" --with "mcp<2.0.0" \
  && PATH="$HOME/.local/bin:$PATH" mcp-proxy --version
 
@@ -454,7 +453,7 @@ RUN mkdir -p /home/${USERNAME}/.config/opencode /home/${USERNAME}/.local/share/o
 FROM ${AGENT_BASE_IMAGE} AS opencode-v2
 
 ARG USERNAME=agent
-ARG OPENCODE_V2_VERSION=2.6.6
+ARG OPENCODE_V2_VERSION=2.6.7
 
 # Same two guards as the v1 target: the 2.x version shape (the contract guard),
 # then the exact pin. See the comment there for why the shape and the pin are

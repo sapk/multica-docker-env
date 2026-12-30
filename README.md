@@ -21,11 +21,13 @@ It also ships [`git-flow`](https://github.com/petervanderdoes/gitflow-avh) (the 
 The base image includes [DuckDB](https://duckdb.org/) CLI for querying CSV, Parquet, JSON, SQLite, and other data sources directly from the command line.
 
 > [!IMPORTANT]
-> DuckDB 2.x x86_64 binaries require an **x86-64-v3 CPU (AVX2)** ([duckdb/duckdb#27691](https://github.com/duckdb/duckdb/issues/27691)).
-> On CPUs without AVX2 `duckdb` dies with SIGILL, so the `base` build fails at its
-> `duckdb --version` check and the CLI won't run in containers either. GitHub-hosted runners have AVX2, so CI
-> won't catch this. For such hosts, revert to the 1.5.x block in `Dockerfile.agent`. The 1.x asset name,
-> extraction and checksums differ, so overriding `DUCKDB_VERSION` alone is not enough.
+> On x86_64 the image requires an **x86-64-v3 CPU (AVX2)**: the DuckDB 2.x binaries ([duckdb/duckdb#27691](https://github.com/duckdb/duckdb/issues/27691))
+> and the rtk 1.2+ binaries ([rtk-ai/rtk#5043](https://github.com/rtk-ai/rtk/issues/5043)) both need it.
+> On CPUs without AVX2 `duckdb` and `rtk` die with SIGILL, so the `base` build fails at its
+> `duckdb --version` check and neither CLI runs in containers. GitHub-hosted runners have AVX2, so CI
+> won't catch this. For such hosts, revert to the 1.5.x DuckDB block in `Dockerfile.agent` and pin `RTK_VERSION=v1.1.0`
+> (with its install-script checksum). The 1.x DuckDB asset name, extraction and checksums differ, so overriding
+> `DUCKDB_VERSION` alone is not enough.
 >
 > DuckDB 2.x opens and writes database files created by 1.x, and those stay readable by 1.x. Files **created**
 > by 2.x cannot be opened by 1.x, so use `EXPORT DATABASE` to move data back to an older DuckDB. No extensions
@@ -171,8 +173,7 @@ Coverage of the disable path, per variant — rtk's own uninstall does not reach
 | cursor | `rtk init -g --agent cursor` | **partial** | empties the `preToolUse` hook array, but leaves the `.claude/RTK.md` / `.claude/CLAUDE.md` awareness text and drops a `hooks.json.bak` |
 | antigravity | `rtk init --agent antigravity` | full | project-local: `--agent antigravity --uninstall` removes `.agents/plugins/rtk/` from the entrypoint's CWD; the entrypoint also `rm`s the v0.x `.agents/rules/antigravity-rtk-rules.md` if a persisted workdir still has one |
 
-Verified against `v1.1.0` (the pinned version). rtk is held there: the `v1.2.x` x86_64 binaries
-die with SIGILL on CPUs without AVX2 ([rtk-ai/rtk#5043](https://github.com/rtk-ai/rtk/issues/5043)).
+Verified against `v1.4.0` (the pinned version).
 The generated plugin type-imports `@opencode-ai/plugin`; that is a type-only import, so it is erased
 at compile time and is not itself a risk. What is **unverified** is whether the rewrite hook actually
 fires on 2.x — a 2.x server here reported zero loaded plugins under every configuration tried.
@@ -195,14 +196,14 @@ fires on 2.x — a 2.x server here reported zero loaded plugins under every conf
 | `NVM_VERSION` | `master` | nvm ref (`master` = rolling; pin e.g. `0.40.4`) |
 | `NODE_VERSION` | `node` | Node via nvm (`node` = latest; pin e.g. `24.15.0`) |
 | `OPENCODE_VERSION` | `1.19.6` | OpenCode 1.x release, for the `opencode` target |
-| `OPENCODE_V2_VERSION` | `2.4.2` | [`@opencode/cli`](https://www.npmjs.com/package/@opencode/cli) version, for the `opencode-v2` target |
+| `OPENCODE_V2_VERSION` | `2.6.7` | [`@opencode/cli`](https://www.npmjs.com/package/@opencode/cli) version, for the `opencode-v2` target |
 | `PLAYWRIGHT_VERSION` | `1.65.1` | [`@playwright/test`](https://playwright.dev/) version (coupled to the system-library list in `Dockerfile.agent`) |
 | `GO_VERSION` | `1.27.4` | [Go](https://go.dev/dl/) toolchain release |
 | `GOLANGCI_LINT_VERSION` | `v2.15.0` | [`golangci-lint`](https://github.com/golangci/golangci-lint) release tag (Go static analysis) |
-| `RTK_VERSION` | `v1.1.0` | [`rtk`](https://github.com/rtk-ai/rtk) release tag (token-optimised CLI proxy) |
+| `RTK_VERSION` | `v1.4.0` | [`rtk`](https://github.com/rtk-ai/rtk) release tag (token-optimised CLI proxy; x86_64 needs AVX2) |
 | `UV_VERSION` | `0.13.10` | [`uv`](https://github.com/astral-sh/uv) release tag (used by `uv tool install` to install `mcp-proxy`) |
-| `MCP_PROXY_VERSION` | `v0.15.0` | [`mcp-proxy`](https://github.com/sparfenyuk/mcp-proxy) release tag (stdio↔SSE/Streamable-HTTP bridge) |
-| `GLAB_VERSION` | `1.133.0` | [`glab`](https://gitlab.com/gitlab-org/cli) release tag (GitLab CLI) |
+| `MCP_PROXY_VERSION` | `v0.15.4` | [`mcp-proxy`](https://github.com/sparfenyuk/mcp-proxy) release tag (stdio↔SSE/Streamable-HTTP bridge) |
+| `GLAB_VERSION` | `1.141.0` | [`glab`](https://gitlab.com/gitlab-org/cli) release tag (GitLab CLI) |
 | `DUCKDB_VERSION` | `v2.0.1` | [`DuckDB`](https://duckdb.org/) release tag (in-process SQL OLAP CLI; x86_64 needs AVX2) |
 | `AGE_VERSION` | `v1.3.2` | [`age`](https://github.com/FiloSottile/age) release tag (file encryption tool) |
 | `SOPS_VERSION` | `v3.13.3` | [`sops`](https://github.com/getsops/sops) release tag (secrets file encryption CLI) |
